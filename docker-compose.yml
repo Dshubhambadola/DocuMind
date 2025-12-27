@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Database with pgvector
+  db:
+    image: ankane/pgvector:latest
+    container_name: documind-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: documind
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: documind
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Queue System: Redis
+  redis:
+    image: redis:alpine
+    container_name: documind-redis
+    ports:
+      - "6379:6379"
+
+  # Object Storage: MinIO (S3 Compatible)
+  minio:
+    image: minio/minio
+    container_name: documind-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - miniodata:/data
+
+volumes:
+  pgdata:
+  miniodata:
